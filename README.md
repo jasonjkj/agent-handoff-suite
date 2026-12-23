@@ -1,7 +1,7 @@
-# Agent Workflow Skills
+# Agent Handoff Suite
 
-> 面向多 Agent 协作的纯文件工作流技能包：决策派单 → 执行接单 → 过程留痕 → 无人值守循环 → 领域技能工厂。  
-> A file-based, zero-dependency multi-agent workflow skill suite for Cursor, Claude Code, Codex, and compatible AI coding agents.
+> 面向多 Agent 协作的**跨会话交接套件**（纯文件、零依赖）：决策派单 → 执行接单 → 过程留痕 → 无人值守循环 → 领域技能工厂。  
+> A file-based, zero-dependency cross-session handoff suite for Cursor, Claude Code, Codex, and compatible AI coding agents.
 
 ---
 
@@ -55,8 +55,8 @@
 纯文件技能，支持 **Cursor / Claude Code / Codex** 等遵循 `SKILL.md` 规范的 Agent 宿主。
 
 ```bash
-git clone <本仓库地址> ~/agent-workflow-skills
-SKILLS_REPO="$HOME/agent-workflow-skills"   # 改成你的克隆目录
+git clone <本仓库地址> ~/agent-handoff-suite
+SKILLS_REPO="$HOME/agent-handoff-suite"   # 改成你的克隆目录
 ```
 
 ### 方式 1：软链接到用户级目录（推荐，跨项目复用，幂等）
@@ -82,7 +82,7 @@ for s in $SKILLS; do ln -sfn "$SKILLS_REPO/skills/$s" "$HOME/.codex/skills/$s"; 
 > **Windows**：用目录联接（Junction）代替软链接；`mklink /J` 在 `cmd.exe` 下运行：
 >
 > ```bat
-> set SKILLS_REPO=%USERPROFILE%\agent-workflow-skills
+> set SKILLS_REPO=%USERPROFILE%\agent-handoff-suite
 > if not exist "%USERPROFILE%\.cursor\skills" mkdir "%USERPROFILE%\.cursor\skills"
 > mklink /J "%USERPROFILE%\.cursor\skills\handoff-task" "%SKILLS_REPO%\skills\handoff-task"
 > rem 其余四个技能同理替换末尾目录名

@@ -53,16 +53,16 @@ REQUIRED_FIELDS: dict[int, tuple[str, ...]] = {
     8: ("每任务", "最终"),
 }
 
-ALLOW_EMPTY_VALUE = ("附件", "不做")  # 允许用嵌套列表而不是行内值（O4：不做与附件同口径）
+ALLOW_EMPTY_VALUE = ("附件", "不做")  # 允许用嵌套列表而不是行内值
 
-# 契约版本（O1/O3 增字段后 1→2）。改契约时同步 templates/handoff.md 与 SKILL.md。
+# 契约版本。改契约时同步 templates/handoff.md 与 SKILL.md。
 CONTRACT_VERSION = 2
 
 TASK_FIELDS = ("文件", "步骤", "验收命令", "期望输出")
-# 可选任务字段（O1 读切片 / O5 依赖）：缺失给 warning 不 fail，向后兼容旧单。
+# 可选任务字段：缺失给 warning 不 fail，向后兼容旧单。
 OPTIONAL_TASK_FIELDS = ("读", "依赖")
 
-# 「读」切片格式：path:start-end 或 path:start（O1）。容忍中英文冒号与逗号分隔多段。
+# 「读」切片格式：path:start-end 或 path:start。容忍中英文冒号与逗号分隔多段。
 SLICE_RE = re.compile(r"([^\s：:，,、（）()]+)[:：](\d+)(?:\s*[-–~到]\s*(\d+))?")
 DEP_RE = re.compile(r"T\d+")
 
@@ -133,7 +133,7 @@ def check_task(task_id: str, lines: list[str], errors: list[str], warnings: list
     expected = field_value(fields, "期望输出") or ""
     if expected.strip() in VAGUE_EXPECTATIONS:
         warnings.append(f"[4] {task_id} 的期望输出写成「{expected}」，判据不明确")
-    # 读切片（可选，缺失提醒不阻断）。接方按行段读，不用通读整文件。
+    #读切片（可选，缺失提醒不阻断）。接方按行段读，不用通读整文件。
     read_val = field_value(fields, "读")
     if read_val is None:
         warnings.append(f"[4] {task_id} 缺「读」切片（建议给 file:line-line，接方不用通读整文件）")
@@ -211,7 +211,7 @@ def validate(path: Path, allow_angle: bool) -> tuple[list[str], list[str], list[
         for task_id, block in blocks:
             task_ids.append(task_id)
             check_task(task_id, block, errors, warnings)
-        # 依赖字段（可选）——引用的任务必须存在，且不许成环。
+        #依赖字段（可选）——引用的任务必须存在，且不许成环。
         deps: dict[str, list[str]] = {}
         for task_id, block in blocks:
             dep_val = field_value(fields_of(block), "依赖") or ""
