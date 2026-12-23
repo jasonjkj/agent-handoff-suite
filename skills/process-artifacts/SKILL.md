@@ -120,7 +120,7 @@ description: 管理仓级过程文件与文档落点：TASKS.md（待拍板 / �
 
 - 不写 `[x]` 已完成区，不建第二份当前态台账。
 - 不把决策过程写成 `docs/` 下的长篇决策稿，不手写日期流水。
-- 不把 `.handoff/` 或 `.superpowers/`（可选外部工作流目录，未安装不影响）的草稿搬进 `docs/`。
+- 不把 `.handoff/` 或 `.superpowers/` 的草稿搬进 `docs/`。
 - 不把临时默认写进 `AGENTS.md` 固化。
 - 不把「交单完成」当成关单收口；不静默删 discuss；不替人点 commit。
 

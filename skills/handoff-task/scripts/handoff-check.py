@@ -3,7 +3,7 @@
 
 用法：
     python3 handoff-check.py --init <slug>                     # 新建一单
-    python3 handoff-check.py <交接单.md> [--lint] [--model 模型名 --prompt]
+    python3 handoff-check.py <交接单.md> [--lint] [--prompt [--model 模型名]]
 
 存放：<项目根>/.handoff/<YYYY-MM-DD>-<slug>/handoff.md（一单一个目录，
 目录自带 .gitignore 全忽略，不污染版本库）。
@@ -24,7 +24,7 @@ import shutil
 import sys
 from pathlib import Path
 
-# 交接单存放根目录（项目根下的点目录，一单一子目录，照 Superpowers 的 workspace 布局）
+# 交接单存放根目录（项目根下的点目录，一单一子目录，照常见 workspace 布局）
 HANDOFF_ROOT = ".handoff"
 
 # 八段契约的机器定义（段标题真源）。改契约时改这里，并同步 templates/handoff.md 与 SKILL.md 八段表，保持三处一致。
@@ -133,7 +133,7 @@ def check_task(task_id: str, lines: list[str], errors: list[str], warnings: list
     expected = field_value(fields, "期望输出") or ""
     if expected.strip() in VAGUE_EXPECTATIONS:
         warnings.append(f"[4] {task_id} 的期望输出写成「{expected}」，判据不明确")
-    # O1：读切片（可选，缺失提醒不阻断）。接方按行段读，不用通读整文件。
+    # 读切片（可选，缺失提醒不阻断）。接方按行段读，不用通读整文件。
     read_val = field_value(fields, "读")
     if read_val is None:
         warnings.append(f"[4] {task_id} 缺「读」切片（建议给 file:line-line，接方不用通读整文件）")
@@ -188,7 +188,7 @@ def validate(path: Path, allow_angle: bool) -> tuple[list[str], list[str], list[
                 for line in sections[num]
                 if line.strip().startswith("|")
                 and not re.match(r"^\|[\s:|-]+\|?$", line.strip())
-                and line.split("|")[1].strip() != "决策"
+                and "决策" not in line.split("|")[1:2]
             ]
             if not rows:
                 errors.append("[2] 决策表没有数据行（每一项决策都应当是「决策｜理由｜不可再议」）")
@@ -211,7 +211,7 @@ def validate(path: Path, allow_angle: bool) -> tuple[list[str], list[str], list[
         for task_id, block in blocks:
             task_ids.append(task_id)
             check_task(task_id, block, errors, warnings)
-        # O5：依赖字段（可选）——引用的任务必须存在，且不许成环。
+        # 依赖字段（可选）——引用的任务必须存在，且不许成环。
         deps: dict[str, list[str]] = {}
         for task_id, block in blocks:
             dep_val = field_value(fields_of(block), "依赖") or ""
@@ -288,27 +288,29 @@ def init_handoff(slug: str, start: Path) -> Path:
     (target / "escalation").mkdir()
 
     template = Path(__file__).resolve().parent.parent / "templates" / "handoff.md"
-    try:
-        template_text = template.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        print(f"FAIL  找不到交接单模板：{template}\n  请确认 scripts/ 与 templates/ 同在一份 handoff-task 目录下。", file=sys.stderr)
-        raise SystemExit(2)
-    (target / "handoff.md").write_text(template_text, encoding="utf-8")
+    (target / "handoff.md").write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
     return target
 
 
 def render_usage(handoff: Path, model: str) -> str:
     """给用户看的操作指引：切换模型、新开对话、怎么粘贴。这段不要复制进新对话。"""
     base = handoff.resolve().parent
-    target = model or "<你要用的 B 模型>"
-    return f"""==== 接下来你要做的 4 步（这段别复制进新对话）====
-
-1. 把模型切到 {target}；不想切当前窗口就直接新开一个对话再选它。
+    if model:
+        steps = f"""1. 把模型切到 {model}；不想切当前窗口就直接新开一个对话再选它。
 2. 新开一个对话（不要在本对话里继续执行，否则上下文会被污染，等于没切换）。
 3. 把下面两条虚线之间的整段，原样粘进新对话，发送。
 4. 它会先按 receive-task 回开场四条（模型名、交接单绝对路径、任务数+ID、不确定点）再停下。
-   核对：模型名、路径、任务数/ID、有没有说「不确定」。
-   都对就回一个 go 开始执行；回「模型不符」就先切模型重来。
+   核对：模型名（应为 {model}）、路径、任务数/ID、有没有说「不确定」。
+   都对就回一个 go 开始执行；回「模型不符」就先切模型重来。"""
+    else:
+        steps = """1. 新开一个对话（不要在本对话里继续执行，否则上下文会被污染，等于没切换）；模型用你想要的即可，不校验模型名。
+2. 把下面两条虚线之间的整段，原样粘进新对话，发送。
+3. 它会先按 receive-task 回开场四条（模型名、交接单绝对路径、任务数+ID、不确定点）再停下。
+4. 核对：路径、任务数/ID、有没有说「不确定」（模型名只记录、不比对）。
+   都对就回一个 go 开始执行。"""
+    return f"""==== 接下来你要做的 4 步（这段别复制进新对话）====
+
+{steps}
 
 执行期间：它卡住会写升级文件并停下，路径 {base / 'escalation'}；进度记在 {base / 'progress.md'}。
 收尾时它必须给三态（完成 / 带疑点完成 / 阻塞）+ 未提交清单 + 升级条目。
@@ -319,8 +321,12 @@ def render_prompt(handoff: Path, model: str, task_ids: list[str]) -> str:
     template_path = Path(__file__).resolve().parent.parent / "templates" / "intake-prompt.md"
     template = template_path.read_text(encoding="utf-8")
     base = handoff.resolve().parent
+    if model:
+        model_rule = f"应为 {model}；不一致就立刻停，只回一行「模型不符：实际 <名字>」，不要开始任何工作"
+    else:
+        model_rule = "仅记录，不比对"
     replacements = {
-        "{{MODEL}}": model or "<我指定的模型名>",
+        "{{MODEL_RULE}}": model_rule,
         "{{HANDOFF_PATH}}": str(handoff.resolve()),
         "{{TASK_COUNT}}": str(len(task_ids)),
         "{{TASK_IDS}}": "、".join(task_ids) if task_ids else "<无>",
@@ -344,7 +350,7 @@ def _resolve_path(token: str, bases: list[Path]) -> Path | None:
 
 
 def lint(handoff: Path) -> tuple[list[str], list[str]]:
-    """O2 可选加深校验：只探「读」切片行号与验收命令解释器，不判断命令语义。
+    """可选加深校验：只探「读」切片行号与验收命令解释器，不判断命令语义。
 
     结构 PASS 不等于能跑——这里替接方提前踩两类坑：切片指向的文件/行号不存在、
     验收命令的解释器找不到。测试文件允许新建（工人创建），故不查验收命令里的测试路径。
@@ -385,8 +391,8 @@ def main() -> int:
     parser.add_argument("handoff", nargs="?", help="交接单 markdown 路径")
     parser.add_argument("--init", metavar="SLUG", help="新建一单：<root>/.handoff/<日期>-<slug>/handoff.md")
     parser.add_argument("--root", default=".", help="项目根（默认当前目录，向上找 .git）")
-    parser.add_argument("--model", default="", help="接方模型名，写进话术")
-    parser.add_argument("--prompt", action="store_true", help="校验通过后打印接任务话术（必须带 --model）")
+    parser.add_argument("--model", default="", help="接方模型名（可选）；给了才在话术里校验模型名")
+    parser.add_argument("--prompt", action="store_true", help="校验通过后打印接任务话术（--model 可选）")
     parser.add_argument("--lint", action="store_true", help="可选加深：探「读」切片行号与验收命令解释器（不判断命令语义）")
     parser.add_argument(
         "--allow-angle-brackets",
@@ -399,8 +405,7 @@ def main() -> int:
         created = init_handoff(args.init, Path(args.root).expanduser())
         print(f"CREATED  {created / 'handoff.md'}")
         print(f"  目录布局：{created}/ handoff.md  progress.md  escalation/")
-        print("  说明：handoff.md 与 escalation/ 已建；progress.md 由接方后续写入（记账用），此处不预建。")
-        print("  下一步：按八段填完，再跑一次本脚本（带 --model 与 --prompt）生成交接话术。")
+        print("  下一步：按八段填完，再跑一次本脚本（带 --prompt；要锁定模型再加 --model）生成交接话术。")
         return 0
 
     if not args.handoff:
@@ -440,9 +445,6 @@ def main() -> int:
         print("  lint：切片行号与解释器探测通过")
 
     if args.prompt:
-        if not args.model.strip():
-            print("FAIL  --prompt 需要 --model：话术不允许占位模型名（先定接方模型再生成）", file=sys.stderr)
-            return 2
         print(render_usage(handoff, args.model))
         print("\n---- 以下整段复制给下一个对话 ----\n")
         print(render_prompt(handoff, args.model, task_ids))

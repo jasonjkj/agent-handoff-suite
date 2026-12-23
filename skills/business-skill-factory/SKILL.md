@@ -112,7 +112,7 @@ init 之后工厂退场。日常更新 Store、改已定规则、邀请更新 do
 
 ## 与其它 Skill
 
-**业务开发套装**（建议同装，可缺席；五成员：本工厂 + `process-artifacts` + `handoff-task` + `receive-task` + `unattended`（实验性循环调度层））。交/接一对两角色，表上分两行。细节与 if/else → [suite-and-process.md](./references/suite-and-process.md)。
+**业务开发套装**（建议同装，可缺席；四成员）：本工厂 + `process-artifacts` + `handoff-task` + `receive-task`。交/接一对两角色，表上分两行。细节与 if/else → [suite-and-process.md](./references/suite-and-process.md)。
 
 其它配合，同样有则用、无则跳过：
 

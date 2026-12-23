@@ -38,8 +38,7 @@ def read_text(path: Path) -> str:
 
 def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def strip_existing_stamp(text: str) -> str:
@@ -84,7 +83,7 @@ def parse_stamp(dst_text: str) -> tuple[str, str, str] | None:
     return m.group("rel"), m.group("sha"), m.group("day")
 
 
-def cmd_check(src: Path, dst: Path, rel: str | None = None) -> int:
+def cmd_check(src: Path, dst: Path) -> int:
     if not src.is_file():
         print(f"error: source not found: {src}", file=sys.stderr)
         return 1
@@ -98,7 +97,7 @@ def cmd_check(src: Path, dst: Path, rel: str | None = None) -> int:
         print(f"DRIFT {dst}: missing or invalid stamp header")
         return 1
     got_rel, got_sha, _day = parsed
-    expect_rel = rel if rel is not None else FACTORY_REL_PREFIX + src.name
+    expect_rel = FACTORY_REL_PREFIX + src.name
     if got_rel != expect_rel:
         print(f"DRIFT {dst}: rel={got_rel} expected={expect_rel}")
         return 1
@@ -141,7 +140,6 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="compare one pair")
     c.add_argument("--src", type=Path, required=True)
     c.add_argument("--dst", type=Path, required=True)
-    c.add_argument("--rel", default=None, help="source path shown in stamp (default: factory prefix + src name)")
 
     cp = sub.add_parser("check-pair", help="check both factory refs into instance refs")
     cp.add_argument("--factory-refs", type=Path, required=True)
@@ -151,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "stamp":
         return cmd_stamp(args.src, args.dst, args.date, args.rel)
     if args.cmd == "check":
-        return cmd_check(args.src, args.dst, args.rel)
+        return cmd_check(args.src, args.dst)
     if args.cmd == "check-pair":
         return cmd_check_pair(args.factory_refs, args.instance_refs)
     return 1

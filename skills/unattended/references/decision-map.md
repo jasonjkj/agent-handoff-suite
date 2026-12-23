@@ -1,7 +1,5 @@
 # 28 条决议 → 落点
 
-> **Experimental / Beta（待真机完整验证）**：本表随 `unattended` 技能一同处于实验阶段，口径如有调整以本目录内文件为准。
-
 本表为 28 条核心决议的落点索引，正文口径以 `../SKILL.md` 与 `./execution-details.md` 为准。
 
 | 编号 | 决议一句话 | 落点文件与段落 |
@@ -17,7 +15,7 @@
 | 9 | 任务表用工作目录当锁；待人工/阻塞不删现场件 | `SKILL.md` ## 七态、## 硬阻塞；`references/execution-details.md` §9.7 |
 | 10 | 进度七态 | `SKILL.md` ## 七态 |
 | 11 | 自裁只裁技术实现；不清楚/无权限=硬阻塞 | `SKILL.md` ## 硬阻塞 |
-| 12 | 硬阻塞冻结现场，回来从下一步续 | `SKILL.md` ## 硬阻塞；`references/execution-details.md` §9.8「续跑第一步（S6）」 |
+| 12 | 硬阻塞冻结现场，回来从下一步续 | `SKILL.md` ## 硬阻塞；`references/execution-details.md` §9.8.1 |
 | 13 | 有标准答案的不算疑点，先查再记依据 | `SKILL.md` ## 疑点 |
 | 14 | 疑点上限 3 条，每条带候选与推荐 | `SKILL.md` ## 疑点 |
 | 15 | 默认单飞自包含；接外部调度器为可选插槽，接入字段按 §9.5 三个 | `SKILL.md` ## 范围；`references/execution-details.md` §9.5 |

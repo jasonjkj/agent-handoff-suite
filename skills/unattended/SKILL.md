@@ -4,15 +4,13 @@ description: >-
   无人值守：人走开后自动循环、一批批自动跑，卡点自我裁决或升强档子代理，方案落盘后继续。
   当用户说无人值守、自动循环、人走开后一批批自动跑、自我裁决时使用。
   不管弱模型按单执行、口径不清就停等人的模式。
-  (Experimental / Beta; unattended, auto loop, batch run)
-status: experimental
 ---
 
 # 无人值守（unattended）
 
-> ⚠️ **Experimental / Beta（待真机完整验证）**：本技能会执行自动批次循环与自我裁决，尚未完成多单真机长程压测；请先在非关键分支试用。
-
 本技能目录内的 `SKILL.md`（骨架与硬规则）与 `references/execution-details.md`（执行细则）即唯一口径真源；`references/decision-map.md` 为 28 条决议落点索引。
+
+细则：`references/execution-details.md`。28 条落点：`references/decision-map.md`。
 
 ## 范围
 
@@ -20,7 +18,7 @@ status: experimental
 - **单飞为默认自包含模式**：默认不依赖任何外部组件，驱动器在本会话内开执行子代理即可完整跑完。
 - **外部调度器为可选插槽**：如可选的 relay 调度器（不在本包内），只替换「谁开下一批」「谁当审核方」两个插槽；未安装时直接按单飞模式完整运行，不接不缺功能。
 - **与 `receive-task` 互斥**：接单模式不许自裁；本模式必须自裁或升强档。开场声明模式，禁止混用。
-- **不管**：弱模型跨会话交/接、真后台 runner、launchd/cron 自唤醒、把本技能并入外部私有调度项目。
+- **不管**：弱模型跨会话交/接、真后台 runner、launchd/cron 自唤醒、把本技能搬进外部调度器。
 - 软绑定：只在本文引用 `receive-task` / `handoff-task` / `process-artifacts`，不改那些技能正文（决议 27）。
 - **套件归属**：本技能是「业务开发套装」的第五个成员——**循环调度层**，与 `handoff-task`（决策方）/ `receive-task`（执行方）/ `process-artifacts`（落点）/ `business-skill-factory` 配套，复用它们的协议与落点、不另造轮子。套装分工真源：`business-skill-factory/references/suite-and-process.md`。
 
@@ -103,17 +101,12 @@ status: experimental
 - 不与 `receive-task` 混用。
 - 不改验收命令骗绿；不把「上下文长了 / 感觉差不多了」当停因。
 - 会话内「自己记得继续」不算下一批触发。
-- 审核子代理失败不降级自裁、不吃外部调度器（relay 等）重试。
-- 不写外部调度器（relay 等）侧代码；不造第二套状态真源。
+- 审核子代理失败不降级自裁、不吃 relay 重试。
+- 不写 relay 侧代码；不造第二套状态真源。
 - 提示词与规则正文不写外部链接（本地路径不算）。
 
 ## 验收
 
-- [ ] 无落盘口径变更却继续推进 = 0
-- [ ] 「无法裁决」却继续改代码 = 0
-- [ ] 强档子代理升级次数有记录
-- [ ] 终止（硬阻塞 / 无法裁决）留下可读轨迹
-- [ ] 与 `receive-task` 混用导致停错 / 闯错 = 0
-- [ ] `python3 scripts/check_decision_map.py` 返回 0（28 条决议落点齐全）
+技能落地后的真机门（§11）：无落盘口径变更 = 0；「无法裁决」却继续改代码 = 0；强模型升级次数有记录；终止留下可读轨迹；与 `receive-task` 混用导致停错/闯错 = 0。
 
-本文件是骨架。授权清单、回执格式、子代理 prompt、两种停法、续跑查残留，一律以 `references/execution-details.md` 为准。28 条决议缺一条落点 = 未完成；可用 `scripts/check_decision_map.py` 校验落点是否齐全。
+本文件是骨架。§9 授权清单、回执格式、子代理 prompt、两种停法、续跑查残留，一律以 `references/execution-details.md` 为准。28 条决议缺一条落点 = 未完成；可用 `scripts/check_decision_map.py` 校验落点是否齐全。

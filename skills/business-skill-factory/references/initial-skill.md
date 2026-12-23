@@ -1,7 +1,5 @@
 # 初始 Skill 模板
 
-> 注：下文「实例正文」模板中的 ./references/... 链接是相对生成后的业务仓实例 Skill 目录的路径。
-
 工厂 init 时复制下面「实例正文」到业务仓**项目级 skills 目录**：
 
 ```text
@@ -14,7 +12,7 @@
 
 `{{SKILL_DIR}}` 默认等于领域短名。已有实例目录则沿用已有名。
 
-同时把工厂夹里的 [docs-record-crud.md](./docs-record-crud.md) 与 [suite-and-process.md](./suite-and-process.md) **生成（带戳）**进实例 `references/`（禁止无戳裸拷）。以下命令可在仓库根目录执行，也可按实际脚本路径执行：
+同时把工厂夹里的 [docs-record-crud.md](./docs-record-crud.md) 与 [suite-and-process.md](./suite-and-process.md) **生成（带戳）**进实例 `references/`（禁止无戳裸拷）：
 
 ```bash
 python skills/business-skill-factory/scripts/stamp_refs.py stamp \

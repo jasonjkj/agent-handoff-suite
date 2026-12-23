@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
 """decision-map 完整性校验：编号 1..N 是否每个都有表格行。
 
 用法：
-    python3 <path>/check_decision_map.py [map_path] [--count N]
+    python3 skills/unattended/scripts/check_decision_map.py [map_path] [--count N]
 
 退出码：
     0 = 编号全齐（打印「缺: 无」）
@@ -17,8 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-# 默认解析到脚本自身所在的 references/decision-map.md，保证从任意工作目录都能运行。
-DEFAULT_MAP = str(Path(__file__).resolve().parent.parent / "references" / "decision-map.md")
+DEFAULT_MAP = "skills/unattended/references/decision-map.md"
 DEFAULT_COUNT = 28
 
 
